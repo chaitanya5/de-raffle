@@ -13,7 +13,7 @@ export function getDeraffleProgramId(cluster: SolanaClusterId) {
     case 'solana:devnet':
     case 'solana:testnet':
       // This is the program ID for the Deraffle program on devnet and testnet.
-      return address('6z68wfurCMYkZG51s1Et9BJEd9nJGUusjHXNt4dGbNNF')
+      return address('BcxbvXF1oU6KmhPjUnby33Smez1Ux1AqBuuG1m9L3wnj')
     case 'solana:mainnet':
     default:
       return DERAFFLE_PROGRAM_ADDRESS

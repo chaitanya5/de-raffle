@@ -31,8 +31,8 @@ export function AppModal({
               {submitLabel || 'Save'}
             </Button>
           ) : null}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      </DialogFooter>
+    </DialogContent>
+    </Dialog >
   )
 }

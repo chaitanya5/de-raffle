@@ -6,4 +6,7 @@
  * @see https://github.com/codama-idl/codama
  */
 
-export * from './greet';
+export * from './buyTicket';
+export * from './endGame';
+export * from './initializeGame';
+export * from './prizeClaim';

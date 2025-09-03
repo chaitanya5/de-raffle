@@ -13,13 +13,45 @@ import {
   type Address,
   type ReadonlyUint8Array,
 } from 'gill';
-import { type ParsedGreetInstruction } from '../instructions';
+import {
+  type ParsedBuyTicketInstruction,
+  type ParsedEndGameInstruction,
+  type ParsedInitializeGameInstruction,
+  type ParsedPrizeClaimInstruction,
+} from '../instructions';
 
 export const DERAFFLE_PROGRAM_ADDRESS =
-  'JAVuBXeBZqXNtS73azhBDAoYaaAFfo4gWXoZe2e7Jf8H' as Address<'JAVuBXeBZqXNtS73azhBDAoYaaAFfo4gWXoZe2e7Jf8H'>;
+  'BcxbvXF1oU6KmhPjUnby33Smez1Ux1AqBuuG1m9L3wnj' as Address<'BcxbvXF1oU6KmhPjUnby33Smez1Ux1AqBuuG1m9L3wnj'>;
+
+export enum DeraffleAccount {
+  Game,
+}
+
+export function identifyDeraffleAccount(
+  account: { data: ReadonlyUint8Array } | ReadonlyUint8Array
+): DeraffleAccount {
+  const data = 'data' in account ? account.data : account;
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([27, 90, 166, 125, 74, 100, 121, 18])
+      ),
+      0
+    )
+  ) {
+    return DeraffleAccount.Game;
+  }
+  throw new Error(
+    'The provided account could not be identified as a deraffle account.'
+  );
+}
 
 export enum DeraffleInstruction {
-  Greet,
+  BuyTicket,
+  EndGame,
+  InitializeGame,
+  PrizeClaim,
 }
 
 export function identifyDeraffleInstruction(
@@ -30,12 +62,45 @@ export function identifyDeraffleInstruction(
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([203, 194, 3, 150, 228, 58, 181, 62])
+        new Uint8Array([11, 24, 17, 193, 168, 116, 164, 169])
       ),
       0
     )
   ) {
-    return DeraffleInstruction.Greet;
+    return DeraffleInstruction.BuyTicket;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([224, 135, 245, 99, 67, 175, 121, 252])
+      ),
+      0
+    )
+  ) {
+    return DeraffleInstruction.EndGame;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([44, 62, 102, 247, 126, 208, 130, 215])
+      ),
+      0
+    )
+  ) {
+    return DeraffleInstruction.InitializeGame;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([116, 183, 106, 185, 133, 113, 243, 120])
+      ),
+      0
+    )
+  ) {
+    return DeraffleInstruction.PrizeClaim;
   }
   throw new Error(
     'The provided instruction could not be identified as a deraffle instruction.'
@@ -43,7 +108,17 @@ export function identifyDeraffleInstruction(
 }
 
 export type ParsedDeraffleInstruction<
-  TProgram extends string = 'JAVuBXeBZqXNtS73azhBDAoYaaAFfo4gWXoZe2e7Jf8H',
-> = {
-  instructionType: DeraffleInstruction.Greet;
-} & ParsedGreetInstruction<TProgram>;
+  TProgram extends string = 'BcxbvXF1oU6KmhPjUnby33Smez1Ux1AqBuuG1m9L3wnj',
+> =
+  | ({
+      instructionType: DeraffleInstruction.BuyTicket;
+    } & ParsedBuyTicketInstruction<TProgram>)
+  | ({
+      instructionType: DeraffleInstruction.EndGame;
+    } & ParsedEndGameInstruction<TProgram>)
+  | ({
+      instructionType: DeraffleInstruction.InitializeGame;
+    } & ParsedInitializeGameInstruction<TProgram>)
+  | ({
+      instructionType: DeraffleInstruction.PrizeClaim;
+    } & ParsedPrizeClaimInstruction<TProgram>);

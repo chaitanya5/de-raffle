@@ -6,7 +6,7 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-deraffle = "JAVuBXeBZqXNtS73azhBDAoYaaAFfo4gWXoZe2e7Jf8H"
+deraffle = "BcxbvXF1oU6KmhPjUnby33Smez1Ux1AqBuuG1m9L3wnj"
 
 [registry]
 url = "https://api.apr.dev"
